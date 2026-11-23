@@ -273,4 +273,74 @@ void main() {
     tags: ['integration'],
     skip: skip,
   );
+
+  Future<void> pair(
+      SupabaseClient owner, String ownerId, SupabaseClient joiner) async {
+    final code = uniqueCode();
+    await owner.from('pairings').insert({
+      'requester_id': ownerId,
+      'pairing_code': code,
+      'status': 'pending',
+    });
+    await joiner.rpc('accept_pairing', params: {'p_code': code});
+  }
+
+  test(
+    'unpairing clears paired_with_* on both users and ends read access',
+    () async {
+      final (aId, a) = await signedInUser('a');
+      final (bId, b) = await signedInUser('b');
+      await pair(a, aId, b);
+
+      expect(
+          (await admin
+              .from('users')
+              .select()
+              .eq('id', bId)
+              .single())['paired_with_id'],
+          aId,
+          reason: 'accepting a code should set the partner pointers');
+      expect(await a.from('users').select('email').eq('id', bId), hasLength(1));
+
+      await a
+          .from('pairings')
+          .update({'status': 'cancelled'})
+          .eq('requester_id', aId)
+          .eq('status', 'active');
+
+      for (final id in [aId, bId]) {
+        final row = await admin.from('users').select().eq('id', id).single();
+        expect(row['paired_with_id'], isNull, reason: '$id still points');
+        expect(row['paired_with_name'], isNull);
+      }
+      expect(await a.from('users').select('email').eq('id', bId), isEmpty,
+          reason: 'the ex-partner can still read the other profile');
+    },
+    tags: ['integration'],
+    skip: skip,
+  );
+
+  test(
+    'a client cannot write paired_with_id or paired_with_name',
+    () async {
+      final (aId, a) = await signedInUser('a');
+      final (bId, _) = await signedInUser('b');
+
+      await expectLater(
+        a.from('users').update({'paired_with_id': bId}).eq('id', aId),
+        throwsA(isA<PostgrestException>()),
+      );
+      await expectLater(
+        a.from('users').update({'paired_with_name': 'Someone'}).eq('id', aId),
+        throwsA(isA<PostgrestException>()),
+      );
+
+      final row = await admin.from('users').select().eq('id', aId).single();
+      expect(row['paired_with_id'], isNull);
+      // Ordinary profile edits still work.
+      await a.from('users').update({'display_name': 'Renamed'}).eq('id', aId);
+    },
+    tags: ['integration'],
+    skip: skip,
+  );
 }

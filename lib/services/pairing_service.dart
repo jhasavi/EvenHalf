@@ -468,24 +468,10 @@ class PairingService extends ChangeNotifier {
           'updated_at': DateTime.now().toUtc().toIso8601String(),
         }).eq('id', pairing.id);
 
-        // Clear pairing info from both users
-        final partnerId = pairing.requesterId == userId
-            ? pairing.recipientId
-            : pairing.requesterId;
-
-        if (partnerId != null) {
-          await _supabase.from('users').update({
-            'paired_with_id': null,
-            'paired_with_name': null,
-          }).eq('id', partnerId);
-        }
+        // The database clears both users' paired_with_* columns when the
+        // pairing ends (trigger clear_pairing_state_on_end); clients can't
+        // write them, and couldn't write the partner's row anyway.
       }
-
-      // Clear current user's pairing info
-      await _supabase.from('users').update({
-        'paired_with_id': null,
-        'paired_with_name': null,
-      }).eq('id', userId);
 
       _currentPairing = null;
       _partner = null;
