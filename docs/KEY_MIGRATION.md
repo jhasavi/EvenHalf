@@ -33,7 +33,7 @@ production (`auth-email-branding`, `pairing-email`, `daily-summary`,
 
 - Authentication > URL Configuration > Site URL: `https://evenhalf.namasteneedham.com`
 - Redirect URLs: `https://evenhalf.namasteneedham.com/**` (keep the old
-  `https://duotask.namasteneedham.com/**` and the OAuth URL scheme until the
+  `https://evenhalf.namasteneedham.com/**` and the OAuth URL scheme until the
   old host is retired)
 - Google Cloud OAuth client: authorized JavaScript origin
   `https://evenhalf.namasteneedham.com`; consent screen name EvenHalf
