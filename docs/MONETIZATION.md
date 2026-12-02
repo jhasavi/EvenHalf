@@ -46,7 +46,7 @@ first; repeat in live mode for production.
 
 ### 1. Staging Supabase project
 
-- [ ] Create a project, e.g. `duotask-staging`. The same project can serve as
+- [ ] Create a project, e.g. `evenhalf-staging`. The same project can serve as
       the CI **test** project that NEXT_ACTIONS.md asks for.
 - [ ] **Before** `db push`, add the Vault secrets in the SQL editor (new
       projects already have the `supabase_vault` extension):
@@ -85,7 +85,7 @@ first; repeat in live mode for production.
 - [ ] **Payment Links → New**: pick the price, then under *After payment*
       choose **Don't show confirmation page → redirect to** your app URL
       (staging URL for test mode,
-      `https://duotask.namasteneedham.com/` for live). Copy the link
+      `https://evenhalf.app/` for live). Copy the link
       (`https://buy.stripe.com/test_…`).
 - [ ] **Settings → Billing → Customer portal**: enable it, allow cancellation,
       and copy the **login link** (`https://billing.stripe.com/p/login/test_…`).
